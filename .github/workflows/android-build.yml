@@ -34,13 +34,30 @@ jobs:
       - name: Make Gradle Executable
         run: chmod +x ./gradlew
 
-      - name: Run Unit Tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+      - name: Resolve Dependencies
+        run: ./gradlew :app:dependencies --configuration debugRuntimeClasspath --console=plain
 
-      - name: Build Debug APK
-        run: ./gradlew clean assembleDebug --stacktrace
+      - name: Compile Kotlin
+        run: ./gradlew :app:compileDebugKotlin --stacktrace --console=plain
+
+      - name: Run Unit Tests
+        run: ./gradlew :app:testDebugUnitTest --info --stacktrace --console=plain
+
+      - name: Upload Unit Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unit-test-reports
+          path: |
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: warn
+
+      - name: Assemble Debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace --console=plain
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: AI-Vastu-Home-Architect-APK

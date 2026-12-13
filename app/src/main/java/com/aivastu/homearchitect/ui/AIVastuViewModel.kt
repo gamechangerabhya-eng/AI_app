@@ -61,13 +61,21 @@ class AIVastuViewModel @Inject constructor(
     fun selectRoom(id: String?) { selectedRoomId = id }
 
     fun generate() {
-        viewModelScope.launch {
-            status = "Parsing requirements and generating geometry..."
+        viewModelScope.launch { generateOffline() }
+    }
+
+    private suspend fun generateOffline(): Boolean {
+        status = "Parsing requirements and generating geometry..."
+        return try {
             val requirements = FloorPlanParser.parse(prompt)
             alternatives = FloorPlanGenerator.generateAll(requirements)
             selectedAlternative = 0
             selectedFloor = 0
             status = "Generated ${alternatives.size} editable alternatives using offline geometry."
+            true
+        } catch (error: IllegalArgumentException) {
+            status = error.message ?: "The house requirements are invalid."
+            false
         }
     }
 
@@ -77,8 +85,9 @@ class AIVastuViewModel @Inject constructor(
             if (aiEngine.initializeModel()) {
                 aiEngine.generateResponse(prompt).collect { status = it }
             } else {
-                generate()
-                status = "LiteRT-LM model is not provisioned. Offline deterministic generation completed."
+                if (generateOffline()) {
+                    status = "LiteRT-LM model is not provisioned. Offline deterministic generation completed."
+                }
             }
         }
     }

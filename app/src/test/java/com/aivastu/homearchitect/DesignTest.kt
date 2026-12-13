@@ -31,12 +31,25 @@ class DesignTest {
         assertEquals(3, alternatives.size)
         alternatives.forEach { design ->
             assertTrue(design.floors.isNotEmpty())
+            assertTrue(design.floors.flatMap { it.rooms }.all { !it.locked })
             design.floors.forEach { floor ->
                 val plot = com.aivastu.homearchitect.geometry.Rect(
                     2f, 2f, requirements.plotWidthFeet - 4f, requirements.plotLengthFeet - 4f
                 )
                 assertTrue(GeometryValidator.validate(floor, plot).isEmpty())
             }
+        }
+    }
+
+    @Test
+    fun rejectsPlotsTooSmallForGeneratedSetbacks() {
+        val requirements = FloorPlanParser.parse("Create 4 x 40 feet north-facing house plan.")
+
+        try {
+            FloorPlanGenerator.generateAll(requirements)
+            throw AssertionError("Expected invalid plot dimensions to be rejected.")
+        } catch (expected: IllegalArgumentException) {
+            assertEquals("Plot width must be greater than 4 feet.", expected.message)
         }
     }
 
