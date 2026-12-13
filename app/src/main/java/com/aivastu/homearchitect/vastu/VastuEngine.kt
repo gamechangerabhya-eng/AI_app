@@ -56,4 +56,3 @@ object VastuEngine {
         else WallSide.BOTTOM
     }
 }
-*** End Patch
