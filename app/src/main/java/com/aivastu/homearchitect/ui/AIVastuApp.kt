@@ -35,6 +35,7 @@ import com.aivastu.homearchitect.geometry.Room
 private enum class AppScreen { CREATE, EDITOR, VIEWER3D, VASTU, SAVED, EXPORT }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun AIVastuApp(viewModel: AIVastuViewModel = hiltViewModel()) {
     var screen by remember { mutableStateOf(AppScreen.CREATE) }
     val design = viewModel.selectedDesign

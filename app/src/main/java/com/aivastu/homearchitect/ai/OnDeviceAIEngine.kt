@@ -4,6 +4,7 @@ import android.content.Context
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.Message
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -19,7 +20,7 @@ class OnDeviceAIEngine(private val context: Context) : AutoCloseable {
         val model = modelFile()
         if (!model.exists()) return@withContext false
         try {
-            val config = EngineConfig(modelPath = model.absolutePath, backend = Backend.CPU())
+            val config = EngineConfig(modelPath = model.absolutePath, backend = Backend.CPU)
             Engine(config).also {
                 it.initialize()
                 engine = it
@@ -39,7 +40,8 @@ class OnDeviceAIEngine(private val context: Context) : AutoCloseable {
             return@flow
         }
         conversation.use {
-            it.sendMessageAsync(prompt).collect { message -> emit(message.toString()) }
+            it.sendMessageAsync(Message.of(prompt))
+                .collect { message -> emit(message.toString()) }
         }
     }.flowOn(Dispatchers.IO)
 
